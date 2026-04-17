@@ -1,0 +1,4 @@
+anthropic>=0.95.0
+together>=1.0.0
+fireworks-ai>=0.15.0
+baseten>=0.10.0
