@@ -3,11 +3,25 @@ Tool schema definitions for the e-commerce support agent eval harness.
 Supports both OpenAI-style function calling and raw JSON prompt formats.
 """
 
+import os
 from enum import Enum
 
 from fireworks import Fireworks
 from together import Together
 from baseten import Baseten
+
+_REQUIRED_ENV_VARS = {
+    "ANTHROPIC_API_KEY": "LLM judge (claude-sonnet-4-6)",
+    "TOGETHER_API_KEY": "Together provider",
+    "FIREWORKS_API_KEY": "Fireworks provider",
+    "BASETEN_API_KEY": "Baseten provider",
+}
+
+def check_env_vars() -> None:
+    missing = [k for k in _REQUIRED_ENV_VARS if not os.environ.get(k)]
+    if missing:
+        lines = "\n".join(f"  {k}  ({_REQUIRED_ENV_VARS[k]})" for k in missing)
+        raise EnvironmentError(f"Missing required environment variables:\n{lines}")
 
 # OpenAI-style function calling schema
 
@@ -267,19 +281,21 @@ PROVIDER_CONFIG = {
         "base_url": "https://api.together.xyz/v1",
         "model": "meta-llama/Llama-3.3-70B-Instruct-Turbo",
         "supports_native_tools": True,
-        "constructor": Together
+        "constructor": Together,
+        "api_key_env": "TOGETHER_API_KEY",
     },
     Provider.FIREWORKS: {
         "base_url": "https://api.fireworks.ai/inference/v1",
         "model": "accounts/fireworks/models/llama-v3p3-70b-instruct",
         "supports_native_tools": True,
-        "constructor": Fireworks
-
+        "constructor": Fireworks,
+        "api_key_env": "FIREWORKS_API_KEY",
     },
     Provider.BASETEN: {
         "base_url": "https://model-{model_id}.api.baseten.co/production/v1",
         "model": "llama-3.3-70b-instruct",
         "supports_native_tools": True,
-        "constructor": Baseten
+        "constructor": Baseten,
+        "api_key_env": "BASETEN_API_KEY",
     },
 }

@@ -8,6 +8,7 @@ Returns a ConversationResult with everything the eval harness needs.
 import json
 import re
 import sqlite3
+import os
 import time
 from dataclasses import dataclass, field
 from typing import Optional
@@ -171,7 +172,8 @@ def call_model(
     # returns raw model response — format depends on provider + tool mode
     # kept separate from the main loop so it can be mocked in tests
     config = PROVIDER_CONFIG[provider]
-    client = config["constructor"]()
+    api_key = os.environ[config["api_key_env"]]
+    client = config["constructor"](api_key=api_key)
 
     kwargs = {"model": config["model"], "messages": messages}
     if tools is not None:

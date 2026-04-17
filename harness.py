@@ -21,6 +21,7 @@ import anthropic
 from eval import TEST_SUITE
 from agent_runner import ConversationResult, run_conversation
 import tools
+from tools import check_env_vars
 from db import DB_PATH
 import sqlite3
 
@@ -242,6 +243,7 @@ def _log_verdict(v: dict) -> None:
 
 
 if __name__ == "__main__":
+    check_env_vars()
     conn = sqlite3.connect(DB_PATH)
     run_tests(conn)
     conn.close()
